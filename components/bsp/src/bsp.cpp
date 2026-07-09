@@ -8,11 +8,10 @@ void bsp::initialize()
 {
     ESP_LOGI(TAG, "Initializing BSP...");
 
-    //TFT
     gpio_config_t io_config{};
-    io_config.pin_bit_mask = 
-                                (1ull << pins::TFT_RST) | 
-                                (1ull << pins::TFT_BL);
+    io_config.pin_bit_mask =    (1ull << pins::TFT_RST) | 
+                                (1ull << pins::TFT_BL)  |
+                                (1ULL << pins::TFT_DC);
     io_config.mode = GPIO_MODE_OUTPUT;
     io_config.pull_up_en = GPIO_PULLUP_DISABLE;
     io_config.pull_down_en = GPIO_PULLDOWN_DISABLE;
@@ -21,12 +20,21 @@ void bsp::initialize()
     ESP_ERROR_CHECK(gpio_config(&io_config));
 
     //turn on the backlight
-    setbackLight(true);
+    setBacklight(true);
 
     ESP_LOGI(TAG, "BSP initialization complete.");
 }
 
-void bsp::setBackLight(bool on)
+void bsp::setBacklight(bool on)
 {
-    ESP_ERROR_CHECK(gpio_set_level(pins::TFT_BL,on ? 1:0));
+    ESP_ERROR_CHECK(gpio_set_level(pins::TFT_BL,on ? 1 : 0));
+}
+
+void bsp::setDisplayDataCommand(bool isData){
+    ESP_ERROR_CHECK(gpio_set_level(pins::TFT_DC,isData ? 1 : 0));
+}
+
+void bsp::setDisplayReset(bool assert)
+{
+    ESP_ERROR_CHECK(gpio_set_level(pins::TFT_RST, assert ? 1 : 0));
 }

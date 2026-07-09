@@ -8,6 +8,10 @@ namespace bsp
 
     void setBacklight(bool on);
 
+    void setDisplayReset(bool active);
+
+    void setDisplayDataCommand(bool isdata);
+    
     namespace pins
     {
     constexpr gpio_num_t TFT_CS = GPIO_NUM_5;
