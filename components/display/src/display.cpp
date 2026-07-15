@@ -84,6 +84,11 @@ void display::sendData(const uint8_t *data, std::size_t length)
     transmit(data, length);
 }
 
+void display::sendData(const uint8_t data)
+{
+    sendData(&data,1);
+}
+
 void display::reset()
 {
     ESP_LOGI(TAG, "Resetting display...");
