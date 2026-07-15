@@ -6,7 +6,7 @@ static const char *TAG = "Application";
 
 Application::Application()
 {
-    //constructor
+
 }
 
 void Application::initialize()

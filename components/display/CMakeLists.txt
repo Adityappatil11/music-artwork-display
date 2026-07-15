@@ -1,9 +1,10 @@
 idf_component_register(
-                        SRCS 
-                            "src/display.cpp" 
-                        INCLUDE_DIRS 
-                            "include" 
-                        REQUIRES 
+                        SRCS
+                            "src/display.cpp"
+                            "src/ili9341.cpp"
+                        INCLUDE_DIRS
+                            "include"
+                        REQUIRES
                             bsp
                             esp_driver_spi
 )

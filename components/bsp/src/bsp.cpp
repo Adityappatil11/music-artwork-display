@@ -34,7 +34,7 @@ void bsp::setDisplayDataCommand(bool isData){
     ESP_ERROR_CHECK(gpio_set_level(pins::TFT_DC,isData ? 1 : 0));
 }
 
-void bsp::setDisplayReset(bool assert)
+void bsp::setDisplayReset(bool asserted)
 {
-    ESP_ERROR_CHECK(gpio_set_level(pins::TFT_RST, assert ? 1 : 0));
+    ESP_ERROR_CHECK(gpio_set_level(pins::TFT_RST, asserted ? 0 : 1));     //active low reset
 }

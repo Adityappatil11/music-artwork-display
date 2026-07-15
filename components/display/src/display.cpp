@@ -1,5 +1,7 @@
 #include "display.hpp"
 
+#include "ili9341.hpp"
+
 #include "bsp.hpp"
 
 #include "esp_log.h"
@@ -31,35 +33,43 @@ namespace
 
         ESP_ERROR_CHECK(spi_device_transmit(displayHandle, &transaction));
     }
+
+    void initializeSpiBus()
+    {
+        spi_bus_config_t busConfig{};
+        busConfig.miso_io_num = bsp::pins::TFT_MISO;
+        busConfig.mosi_io_num = bsp::pins::TFT_MOSI;
+        busConfig.sclk_io_num = bsp::pins::TFT_SCLK;
+        busConfig.quadwp_io_num = -1;
+        busConfig.quadhd_io_num = -1;
+        busConfig.max_transfer_sz = MAX_TRANSFER_SIZE;
+
+        ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &busConfig, SPI_DMA_CH_AUTO));
+        ESP_LOGI(TAG, "SPI bus initialized.");
+    }
+
+    void registerDisplay()
+    {
+        spi_device_interface_config_t deviceConfig{};
+        deviceConfig.clock_speed_hz = DISPLAY_SPI_CLOCK_HZ;
+        deviceConfig.mode = 0;
+        deviceConfig.spics_io_num = bsp::pins::TFT_CS;
+        deviceConfig.queue_size = DISPLAY_QUEUE_SIZE;
+        deviceConfig.flags = 0;
+
+        ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &deviceConfig, &displayHandle));
+        ESP_LOGI(TAG, "Display device registered.");
+    }
 }
 
 void display::initialize()
 {
     ESP_LOGI(TAG, "Initializing display...");
 
-    spi_bus_config_t busConfig{};
-    busConfig.miso_io_num = bsp::pins::TFT_MISO;
-    busConfig.mosi_io_num = bsp::pins::TFT_MOSI;
-    busConfig.sclk_io_num = bsp::pins::TFT_SCLK;
-    busConfig.quadwp_io_num = -1;  
-    busConfig.quadhd_io_num = -1;
+    initializeSpiBus();
+    registerDisplay();
 
-    busConfig.max_transfer_sz = MAX_TRANSFER_SIZE;
-
-    ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &busConfig, SPI_DMA_CH_AUTO));
-
-    ESP_LOGI(TAG, "SPI bus initialized.");
-
-    spi_device_interface_config_t deviceConfig{};
-    deviceConfig.clock_speed_hz = DISPLAY_SPI_CLOCK_HZ;
-    deviceConfig.mode = 0;
-    deviceConfig.spics_io_num = bsp::pins::TFT_CS;
-    deviceConfig.queue_size = DISPLAY_QUEUE_SIZE;
-    deviceConfig.flags = 0;
-
-    ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &deviceConfig, &displayHandle));
-
-    ESP_LOGI(TAG, "Display device registered.");
+    ili9341::initialize();
 }
 
 void display::sendCommand(uint8_t command)
@@ -78,6 +88,8 @@ void display::reset()
 {
     ESP_LOGI(TAG, "Resetting display...");
 
+    bsp::setDisplayReset(false);
+    vTaskDelay(pdMS_TO_TICKS(DISPLAY_RESET_ASSERT_MS));
     bsp::setDisplayReset(true);
     vTaskDelay(pdMS_TO_TICKS(DISPLAY_RESET_ASSERT_MS));
     bsp::setDisplayReset(false);
